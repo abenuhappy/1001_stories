@@ -313,6 +313,44 @@ a:hover {
   width: 100%;
 }
 
+.comic-view-toggle {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 0.75rem;
+}
+
+.comic-mobile-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin-inline: -0.65rem;
+}
+
+.comic-mobile-stack img {
+  width: 100%;
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+}
+
+.comic-viewer[data-view="panels"] .comic-frame--full {
+  display: none;
+}
+
+.comic-viewer[data-view="full"] .comic-mobile-stack {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .comic-view-toggle,
+  .comic-mobile-stack {
+    display: none !important;
+  }
+
+  .comic-viewer .comic-frame--full {
+    display: block !important;
+  }
+}
+
 .nav-episodes {
   display: flex;
   flex-wrap: wrap;

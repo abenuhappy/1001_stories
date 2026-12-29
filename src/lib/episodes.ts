@@ -9,6 +9,7 @@ export interface RawEpisode {
   publishedAt: string;
   readingMinutes?: number;
   image?: string;
+  mobilePanels?: string[];
   thumbnail?: string;
   ogImage?: string;
   keywords?: string[];
@@ -35,6 +36,7 @@ export function withBase(path: string): string {
 const allEpisodes: Episode[] = (data.episodes as RawEpisode[]).map((ep) => ({
   ...ep,
   image: withBase(ep.image ?? `/episodes/${ep.slug}.webp`),
+  mobilePanels: ep.mobilePanels?.map((p) => withBase(p)),
   thumbnail: withBase(ep.thumbnail ?? `/episodes/thumbs/${ep.slug}.webp`),
   ogImage: withBase(ep.ogImage ?? `/episodes/og/${ep.slug}.webp`),
 }));

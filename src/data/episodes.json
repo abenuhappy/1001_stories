@@ -130,6 +130,16 @@
       "category": "과학",
       "publishedAt": "2026-12-29",
       "readingMinutes": 3,
+      "mobilePanels": [
+        "/episodes/mobile/time-travel/01-header.webp",
+        "/episodes/mobile/time-travel/02-panel-1.webp",
+        "/episodes/mobile/time-travel/03-panel-2.webp",
+        "/episodes/mobile/time-travel/04-panel-3.webp",
+        "/episodes/mobile/time-travel/05-panel-4.webp",
+        "/episodes/mobile/time-travel/06-panel-5.webp",
+        "/episodes/mobile/time-travel/07-panel-6.webp",
+        "/episodes/mobile/time-travel/08-summary.webp"
+      ],
       "keywords": ["시간 여행", "상대성이론", "시간 지연", "웜홀", "할아버지 역설"],
       "panels": [
         "시간 여행은 미래와 과거 두 갈래로 나뉘며, 미래로 가는 여행은 이론적으로 이미 가능합니다.",
