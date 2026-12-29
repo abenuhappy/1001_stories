@@ -1,0 +1,50 @@
+---
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container site-footer__inner">
+    <p class="site-footer__tagline">하루에 하나, 세상 이야기를 만화로.</p>
+    <nav class="site-footer__nav" aria-label="바닥글">
+      <a href="/about">소개</a>
+      <a href="/archive">밤의 서재</a>
+      <a href="/rss.xml">RSS</a>
+    </nav>
+    <p class="site-footer__copy">© {year} 천일야화</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: 4rem;
+    border-top: 1px solid var(--border);
+    padding: 2rem 0 2.5rem;
+    background: var(--surface);
+  }
+  .site-footer__inner {
+    text-align: center;
+  }
+  .site-footer__tagline {
+    font-weight: 600;
+    margin: 0 0 0.75rem;
+  }
+  .site-footer__nav {
+    display: flex;
+    justify-content: center;
+    gap: 1.25rem;
+    margin-bottom: 1rem;
+    font-size: 0.9rem;
+  }
+  .site-footer__nav a {
+    color: var(--text-muted);
+    text-decoration: none;
+  }
+  .site-footer__nav a:hover {
+    color: var(--accent);
+  }
+  .site-footer__copy {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+</style>

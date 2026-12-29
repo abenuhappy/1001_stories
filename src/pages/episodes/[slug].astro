@@ -1,0 +1,83 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import { getAllEpisodes, getAdjacentEpisodes } from "@/lib/episodes";
+
+export function getStaticPaths() {
+  return getAllEpisodes().map((episode) => ({
+    params: { slug: episode.slug },
+    props: { episode },
+  }));
+}
+
+const { episode } = Astro.props;
+const { prev, next } = getAdjacentEpisodes(episode.slug);
+const hasPanels = Boolean(episode.panels?.length);
+---
+
+<Layout
+  title={`제${episode.episodeNumber}밤 · ${episode.title}`}
+  description={episode.summary}
+  ogImage={episode.ogImage}
+>
+  <article class="container reader" style="padding: 2rem 0 3rem">
+  <header>
+    <div class="reader__meta">
+      <span class="badge">제{episode.episodeNumber}밤</span>
+      <span>{episode.category}</span>
+      {episode.readingMinutes && <span>약 {episode.readingMinutes}분</span>}
+      <time datetime={episode.publishedAt}>{episode.publishedAt}</time>
+    </div>
+    <h1 class="reader__title">{episode.title}</h1>
+    {episode.subtitle && (
+      <p class="reader__subtitle">{episode.subtitle}</p>
+    )}
+  </header>
+
+  <div class="comic-frame">
+    <img
+      src={episode.image}
+      alt={`${episode.title} 만화 전체`}
+      width="1200"
+      decoding="async"
+    />
+  </div>
+
+  {(hasPanels || episode.summary) && (
+    <details class="summary-details">
+      <summary>패널 요약 · 핵심 정리 (텍스트)</summary>
+      {hasPanels && (
+        <ol>
+          {episode.panels!.map((panel) => (
+            <li>{panel}</li>
+          ))}
+        </ol>
+      )}
+      {episode.summary && (
+        <p><strong>핵심:</strong> {episode.summary}</p>
+      )}
+    </details>
+  )}
+
+  <nav class="nav-episodes" aria-label="이전·다음 이야기">
+    <div>
+      {
+        prev ? (
+          <a href={`/episodes/${prev.slug}`}>← 제{prev.episodeNumber}밤 {prev.title}</a>
+        ) : (
+          <span />
+        )
+      }
+    </div>
+    <a href="/archive">밤의 서재</a>
+    <div style="text-align: right">
+      {
+        next ? (
+          <a href={`/episodes/${next.slug}`}>제{next.episodeNumber}밤 {next.title} →</a>
+        ) : (
+          <span />
+        )
+      }
+    </div>
+  </nav>
+  </article>
+</Layout>

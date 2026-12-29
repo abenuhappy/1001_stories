@@ -1,0 +1,31 @@
+---
+import type { Episode } from "@/lib/episodes";
+
+interface Props {
+  episode: Episode;
+}
+
+const { episode } = Astro.props;
+---
+
+<article class="episode-card">
+  <a href={`/episodes/${episode.slug}`}>
+    <img
+      class="episode-card__thumb"
+      src={episode.thumbnail}
+      alt=""
+      loading="lazy"
+      width="400"
+      height="300"
+    />
+    <div class="episode-card__body">
+      <p class="episode-card__meta">
+        제{episode.episodeNumber}밤 · {episode.category}
+      </p>
+      <h3 class="episode-card__title">{episode.title}</h3>
+      {episode.subtitle && (
+        <p class="episode-card__sub">{episode.subtitle}</p>
+      )}
+    </div>
+  </a>
+</article>

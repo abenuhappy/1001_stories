@@ -1,0 +1,21 @@
+{
+  "name": "cheonil-yahwa",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "predev": "npm run assets",
+    "dev": "astro dev",
+    "prebuild": "npm run assets",
+    "build": "astro build",
+    "preview": "astro preview",
+    "assets": "node scripts/generate-assets.mjs",
+    "optimize": "node scripts/optimize-images.mjs"
+  },
+  "dependencies": {
+    "astro": "^5.1.1"
+  },
+  "devDependencies": {
+    "sharp": "^0.33.5"
+  }
+}
