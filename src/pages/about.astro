@@ -1,6 +1,6 @@
 ---
 import Layout from "@/layouts/Layout.astro";
-import { getAllEpisodes } from "@/lib/episodes";
+import { getAllEpisodes, withBase } from "@/lib/episodes";
 
 const count = getAllEpisodes().length;
 ---
@@ -39,7 +39,7 @@ const count = getAllEpisodes().length;
     </p>
 
     <p>
-      <a class="btn btn--primary" href="/archive">밤의 서재로 가기</a>
+      <a class="btn btn--primary" href={withBase("/archive")}>밤의 서재로 가기</a>
     </p>
   </article>
 </Layout>

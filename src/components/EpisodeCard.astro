@@ -1,5 +1,5 @@
 ---
-import type { Episode } from "@/lib/episodes";
+import { withBase, type Episode } from "@/lib/episodes";
 
 interface Props {
   episode: Episode;
@@ -9,7 +9,7 @@ const { episode } = Astro.props;
 ---
 
 <article class="episode-card">
-  <a href={`/episodes/${episode.slug}`}>
+  <a href={withBase(`/episodes/${episode.slug}`)}>
     <img
       class="episode-card__thumb"
       src={episode.thumbnail}

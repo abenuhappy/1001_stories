@@ -6,6 +6,7 @@ import {
   getAllEpisodes,
   getLatestEpisode,
   getEpisodesSorted,
+  withBase,
 } from "@/lib/episodes";
 
 const count = getAllEpisodes().length;
@@ -30,12 +31,12 @@ const recent = getEpisodesSorted("latest").slice(0, 3);
           핵심 정리로 읽을 수 있는 공간입니다. 지금 {count}편을 열어 두었고,
           새로운 이야기를 차근차근 더해 갑니다.
         </p>
-        <a class="btn btn--primary" href={`/episodes/${latest.slug}`}>
+        <a class="btn btn--primary" href={withBase(`/episodes/${latest.slug}`)}>
           제{latest.episodeNumber}밤 읽기
         </a>
       </div>
       <div class="hero-card">
-        <a href={`/episodes/${latest.slug}`}>
+        <a href={withBase(`/episodes/${latest.slug}`)}>
           <img
             class="hero-card__img"
             src={latest.thumbnail}
@@ -60,12 +61,12 @@ const recent = getEpisodesSorted("latest").slice(0, 3);
     <section aria-labelledby="categories-heading">
       <h2 id="categories-heading" class="section-title">분야로 둘러보기</h2>
       <div class="category-chips">
-        <a class="chip" href="/archive">전체</a>
+        <a class="chip" href={withBase("/archive")}>전체</a>
         {
           categories.map((cat) => (
             <a
               class="chip"
-              href={`/archive?category=${encodeURIComponent(cat)}`}
+              href={withBase(`/archive?category=${encodeURIComponent(cat)}`)}
             >
               {cat}
             </a>
@@ -82,7 +83,7 @@ const recent = getEpisodesSorted("latest").slice(0, 3);
         ))}
       </div>
       <p style="margin-top: 1.25rem">
-        <a href="/archive">밤의 서재에서 전체 보기 →</a>
+        <a href={withBase("/archive")}>밤의 서재에서 전체 보기 →</a>
       </p>
     </section>
   </div>

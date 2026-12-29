@@ -1,6 +1,7 @@
 import { defineConfig } from "astro/config";
 
 export default defineConfig({
-  site: "https://cheonil-yahwa.example.com",
+  site: "https://abenuhappy.github.io",
+  base: "/1001_stories",
   compressHTML: true,
 });

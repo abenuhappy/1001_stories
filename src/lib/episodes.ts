@@ -24,11 +24,19 @@ export interface Episode extends RawEpisode {
 
 export const categories = data.categories;
 
+const BASE_URL = import.meta.env.BASE_URL.replace(/\/+$/, "");
+
+export function withBase(path: string): string {
+  if (!path || path === "/") return BASE_URL ? `${BASE_URL}/` : "/";
+  const normalized = path.startsWith("/") ? path : `/${path}`;
+  return `${BASE_URL}${normalized}`;
+}
+
 const allEpisodes: Episode[] = (data.episodes as RawEpisode[]).map((ep) => ({
   ...ep,
-  image: ep.image ?? `/episodes/${ep.slug}.webp`,
-  thumbnail: ep.thumbnail ?? `/episodes/thumbs/${ep.slug}.webp`,
-  ogImage: ep.ogImage ?? `/episodes/og/${ep.slug}.webp`,
+  image: withBase(ep.image ?? `/episodes/${ep.slug}.webp`),
+  thumbnail: withBase(ep.thumbnail ?? `/episodes/thumbs/${ep.slug}.webp`),
+  ogImage: withBase(ep.ogImage ?? `/episodes/og/${ep.slug}.webp`),
 }));
 
 export function getAllEpisodes(): Episode[] {

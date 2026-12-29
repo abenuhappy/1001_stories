@@ -1,6 +1,6 @@
 ---
 import Layout from "@/layouts/Layout.astro";
-import { getAllEpisodes, getAdjacentEpisodes } from "@/lib/episodes";
+import { getAllEpisodes, getAdjacentEpisodes, withBase } from "@/lib/episodes";
 
 export function getStaticPaths() {
   return getAllEpisodes().map((episode) => ({
@@ -62,17 +62,17 @@ const hasPanels = Boolean(episode.panels?.length);
     <div>
       {
         prev ? (
-          <a href={`/episodes/${prev.slug}`}>← 제{prev.episodeNumber}밤 {prev.title}</a>
+          <a href={withBase(`/episodes/${prev.slug}`)}>← 제{prev.episodeNumber}밤 {prev.title}</a>
         ) : (
           <span />
         )
       }
     </div>
-    <a href="/archive">밤의 서재</a>
+    <a href={withBase("/archive")}>밤의 서재</a>
     <div style="text-align: right">
       {
         next ? (
-          <a href={`/episodes/${next.slug}`}>제{next.episodeNumber}밤 {next.title} →</a>
+          <a href={withBase(`/episodes/${next.slug}`)}>제{next.episodeNumber}밤 {next.title} →</a>
         ) : (
           <span />
         )
