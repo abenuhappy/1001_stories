@@ -22,10 +22,6 @@
           "publishedAt": { "type": "string", "format": "date" },
           "readingMinutes": { "type": "integer", "minimum": 1 },
           "image": { "type": "string" },
-          "mobilePanels": {
-            "type": "array",
-            "items": { "type": "string" }
-          },
           "thumbnail": { "type": "string" },
           "ogImage": { "type": "string" },
           "keywords": { "type": "array", "items": { "type": "string" } },

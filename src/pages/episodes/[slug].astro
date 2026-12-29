@@ -12,7 +12,6 @@ export function getStaticPaths() {
 const { episode } = Astro.props;
 const { prev, next } = getAdjacentEpisodes(episode.slug);
 const hasPanels = Boolean(episode.panels?.length);
-const hasMobilePanels = Boolean(episode.mobilePanels?.length);
 ---
 
 <Layout
@@ -34,62 +33,14 @@ const hasMobilePanels = Boolean(episode.mobilePanels?.length);
     )}
   </header>
 
-  {hasMobilePanels ? (
-    <div class="comic-viewer" data-view="panels">
-      <div class="comic-view-toggle">
-        <button
-          type="button"
-          class="chip"
-          id="comic-view-toggle-btn"
-          aria-pressed="false"
-        >
-          한 장으로 보기
-        </button>
-      </div>
-
-      <div class="comic-mobile-stack" id="comic-mobile-stack">
-        {episode.mobilePanels!.map((src, idx) => (
-          <img
-            src={src}
-            alt={`${episode.title} — ${idx + 1}번째 장면`}
-            loading={idx < 2 ? "eager" : "lazy"}
-            decoding="async"
-          />
-        ))}
-      </div>
-
-      <div class="comic-frame comic-frame--full" id="comic-full-frame">
-        <img
-          src={episode.image}
-          alt={`${episode.title} 만화 전체`}
-          width="1200"
-          decoding="async"
-        />
-      </div>
-
-      <script is:inline>
-        const viewer = document.querySelector(".comic-viewer");
-        const toggleBtn = document.getElementById("comic-view-toggle-btn");
-        if (viewer && toggleBtn) {
-          toggleBtn.addEventListener("click", () => {
-            const isFull = viewer.getAttribute("data-view") === "full";
-            viewer.setAttribute("data-view", isFull ? "panels" : "full");
-            toggleBtn.setAttribute("aria-pressed", String(!isFull));
-            toggleBtn.textContent = isFull ? "한 장으로 보기" : "컷별로 크게 보기";
-          });
-        }
-      </script>
-    </div>
-  ) : (
-    <div class="comic-frame">
-      <img
-        src={episode.image}
-        alt={`${episode.title} 만화 전체`}
-        width="1200"
-        decoding="async"
-      />
-    </div>
-  )}
+  <div class="comic-frame">
+    <img
+      src={episode.image}
+      alt={`${episode.title} 만화 전체`}
+      width="1200"
+      decoding="async"
+    />
+  </div>
 
   {(hasPanels || episode.summary) && (
     <details class="summary-details">
