@@ -8,6 +8,8 @@ export interface RawEpisode {
   category: string;
   publishedAt: string;
   readingMinutes?: number;
+  panelCount?: number;
+  images?: string[];
   image?: string;
   thumbnail?: string;
   ogImage?: string;
@@ -18,6 +20,7 @@ export interface RawEpisode {
 
 export interface Episode extends RawEpisode {
   image: string;
+  images: string[];
   thumbnail: string;
   ogImage: string;
 }
@@ -32,20 +35,38 @@ export function withBase(path: string): string {
   return `${BASE_URL}${normalized}`;
 }
 
-const allEpisodes: Episode[] = (data.episodes as RawEpisode[]).map((ep) => ({
-  ...ep,
-  image: withBase(ep.image ?? `/episodes/${ep.slug}.webp`),
-  thumbnail: withBase(ep.thumbnail ?? `/episodes/thumbs/${ep.slug}.webp`),
-  ogImage: withBase(ep.ogImage ?? `/episodes/og/${ep.slug}.webp`),
-}));
+function resolveEpisodeImages(ep: RawEpisode): string[] {
+  if (ep.images && ep.images.length > 0) {
+    return ep.images.map((src) => withBase(src));
+  }
+  if (ep.panelCount && ep.panelCount > 0) {
+    return Array.from({ length: ep.panelCount }, (_, i) =>
+      withBase(`/episodes/${ep.slug}/${String(i + 1).padStart(2, "0")}.webp`),
+    );
+  }
+  return [withBase(ep.image ?? `/episodes/${ep.slug}.webp`)];
+}
+
+const allEpisodes: Episode[] = (data.episodes as RawEpisode[]).map((ep) => {
+  const images = resolveEpisodeImages(ep);
+  return {
+    ...ep,
+    image: images[0]!,
+    images,
+    thumbnail: withBase(ep.thumbnail ?? `/episodes/thumbs/${ep.slug}.webp`),
+    ogImage: withBase(ep.ogImage ?? `/episodes/og/${ep.slug}.webp`),
+  };
+});
 
 export function getAllEpisodes(): Episode[] {
   return [...allEpisodes];
 }
 
 export function getLatestEpisode(): Episode {
-  return [...allEpisodes].sort((a, b) =>
-    b.publishedAt.localeCompare(a.publishedAt),
+  return [...allEpisodes].sort(
+    (a, b) =>
+      b.publishedAt.localeCompare(a.publishedAt) ||
+      b.episodeNumber - a.episodeNumber,
   )[0]!;
 }
 
@@ -56,7 +77,11 @@ export function getEpisodesSorted(
   if (sort === "episodeNumber") {
     return list.sort((a, b) => a.episodeNumber - b.episodeNumber);
   }
-  return list.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+  return list.sort(
+    (a, b) =>
+      b.publishedAt.localeCompare(a.publishedAt) ||
+      b.episodeNumber - a.episodeNumber,
+  );
 }
 
 export function getAdjacentEpisodes(slug: string): {

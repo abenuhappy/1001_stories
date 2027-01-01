@@ -1,90 +1,182 @@
 ---
 import Layout from "@/layouts/Layout.astro";
 import EpisodeCard from "@/components/EpisodeCard.astro";
-import {
-  categories,
-  getAllEpisodes,
-  getLatestEpisode,
-  getEpisodesSorted,
-  withBase,
-} from "@/lib/episodes";
+import { categories, getEpisodesSorted } from "@/lib/episodes";
 
-const count = getAllEpisodes().length;
-const latest = getLatestEpisode();
-const recent = getEpisodesSorted("latest").slice(0, 3);
+const episodes = getEpisodesSorted("latest");
+const episodesJson = JSON.stringify(episodes);
+const categoriesJson = JSON.stringify(categories);
 ---
 
 <Layout
   title="천일야화"
-  description={`역사, 인문, 과학, 사회를 한 편의 만화로. 지금 ${count}편의 이야기를 읽을 수 있습니다.`}
-  ogImage={latest.ogImage}
+  description={`역사·인문·과학·사회를 한 편의 만화로. 지금 ${episodes.length}편의 이야기를 읽을 수 있습니다.`}
 >
-  <div class="container">
-    <section class="hero" aria-labelledby="hero-heading">
-      <div>
-        <p class="badge">교육 만화 아카이브</p>
-        <h1 id="hero-heading" class="hero__tagline">
-          하루에 하나,<br />세상 이야기를 만화로.
-        </h1>
-        <p class="hero__lead">
-          천일야화는 역사·인문·과학·사회 등 다양한 주제를 짧은 만화와
-          핵심 정리로 읽을 수 있는 공간입니다. 지금 {count}편을 열어 두었고,
-          새로운 이야기를 차근차근 더해 갑니다.
-        </p>
-        <a class="btn btn--primary" href={withBase(`/episodes/${latest.slug}`)}>
-          제{latest.episodeNumber}밤 읽기
-        </a>
-      </div>
-      <div class="hero-card">
-        <a href={withBase(`/episodes/${latest.slug}`)}>
-          <img
-            class="hero-card__img"
-            src={latest.thumbnail}
-            alt=""
-            width="640"
-            height="480"
-          />
-          <div class="hero-card__content">
-            <span class="badge badge--today">최신 이야기</span>
-            <p class="episode-card__meta">
-              제{latest.episodeNumber}밤 · {latest.category}
-            </p>
-            <h2 class="episode-card__title">{latest.title}</h2>
-            {latest.subtitle && (
-              <p class="episode-card__sub">{latest.subtitle}</p>
-            )}
-          </div>
-        </a>
-      </div>
-    </section>
-
-    <section aria-labelledby="categories-heading">
-      <h2 id="categories-heading" class="section-title">분야로 둘러보기</h2>
-      <div class="category-chips">
-        <a class="chip" href={withBase("/archive")}>전체</a>
-        {
-          categories.map((cat) => (
-            <a
-              class="chip"
-              href={withBase(`/archive?category=${encodeURIComponent(cat)}`)}
-            >
-              {cat}
-            </a>
-          ))
-        }
-      </div>
-    </section>
-
-    <section class="recent" aria-labelledby="recent-heading">
-      <h2 id="recent-heading" class="section-title">최근 이야기</h2>
-      <div class="horizontal-scroll">
-        {recent.map((ep) => (
-          <EpisodeCard episode={ep} />
-        ))}
-      </div>
-      <p style="margin-top: 1.25rem">
-        <a href={withBase("/archive")}>밤의 서재에서 전체 보기 →</a>
-      </p>
-    </section>
+  <div class="container page-header">
+    <h1>밤의 서재</h1>
+    <p>
+      하루에 하나, 세상 이야기를 만화로. 분야 필터와 검색으로 원하는 이야기를
+      골라 읽을 수 있습니다.
+    </p>
   </div>
+
+  <div class="container" style="padding-bottom: 3rem">
+    <div class="archive-toolbar">
+      <label class="sr-only" for="archive-search">제목 검색</label>
+      <input
+        id="archive-search"
+        type="search"
+        placeholder="제목·키워드 검색"
+        autocomplete="off"
+      />
+      <label class="sr-only" for="archive-sort">정렬</label>
+      <select id="archive-sort">
+        <option value="latest">최신순</option>
+        <option value="episodeNumber">첫 밤부터</option>
+      </select>
+    </div>
+
+    <div id="category-filters" class="category-chips" aria-label="분야 필터">
+      <!-- filled by script -->
+    </div>
+
+    <div id="archive-grid" class="episode-grid" role="list">
+      {
+        episodes.map((ep) => (
+          <div role="listitem" data-episode-card data-slug={ep.slug}>
+            <EpisodeCard episode={ep} />
+          </div>
+        ))
+      }
+    </div>
+    <p id="archive-empty" class="sr-only" hidden>조건에 맞는 이야기가 없습니다.</p>
+  </div>
+
+  <script
+    define:vars={{ episodesJson, categoriesJson }}
+    is:inline
+  >
+    const episodes = JSON.parse(episodesJson);
+    const categoryList = JSON.parse(categoriesJson);
+    const grid = document.getElementById("archive-grid");
+    const searchInput = document.getElementById("archive-search");
+    const sortSelect = document.getElementById("archive-sort");
+    const chipContainer = document.getElementById("category-filters");
+    const emptyMsg = document.getElementById("archive-empty");
+
+    const params = new URLSearchParams(window.location.search);
+    const activeCategories = new Set(
+      params.getAll("category").length
+        ? params.getAll("category")
+        : params.get("category")
+          ? [params.get("category")]
+          : [],
+    );
+
+    function renderChips() {
+      chipContainer.innerHTML = "";
+      const allChip = document.createElement("button");
+      allChip.type = "button";
+      allChip.className = "chip" + (activeCategories.size === 0 ? " is-active" : "");
+      allChip.textContent = "전체";
+      allChip.addEventListener("click", () => {
+        activeCategories.clear();
+        syncUrl();
+        renderChips();
+        applyFilters();
+      });
+      chipContainer.appendChild(allChip);
+
+      categoryList.forEach((cat) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className =
+          "chip" + (activeCategories.has(cat) ? " is-active" : "");
+        btn.textContent = cat;
+        btn.addEventListener("click", () => {
+          if (activeCategories.has(cat)) activeCategories.delete(cat);
+          else activeCategories.add(cat);
+          syncUrl();
+          renderChips();
+          applyFilters();
+        });
+        chipContainer.appendChild(btn);
+      });
+    }
+
+    function syncUrl() {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("category");
+      activeCategories.forEach((c) => url.searchParams.append("category", c));
+      window.history.replaceState({}, "", url);
+    }
+
+    function applyFilters() {
+      const q = searchInput.value.trim().toLowerCase();
+      const sort = sortSelect.value;
+      let list = [...episodes];
+      if (activeCategories.size) {
+        list = list.filter((e) => activeCategories.has(e.category));
+      }
+      if (q) {
+        list = list.filter(
+          (e) =>
+            e.title.toLowerCase().includes(q) ||
+            (e.subtitle && e.subtitle.toLowerCase().includes(q)) ||
+            (e.keywords && e.keywords.some((k) => k.toLowerCase().includes(q))),
+        );
+      }
+      if (sort === "episodeNumber") {
+        list.sort((a, b) => a.episodeNumber - b.episodeNumber);
+      } else {
+        list.sort(
+          (a, b) =>
+            b.publishedAt.localeCompare(a.publishedAt) ||
+            b.episodeNumber - a.episodeNumber,
+        );
+      }
+      const items = grid.querySelectorAll("[data-episode-card]");
+      const order = new Map(list.map((e, i) => [e.slug, i]));
+      let visible = 0;
+      items.forEach((el) => {
+        const slug = el.getAttribute("data-slug");
+        const show = order.has(slug);
+        el.hidden = !show;
+        if (show) {
+          visible++;
+          el.style.order = String(order.get(slug));
+        }
+      });
+      grid.style.display = visible ? "grid" : "none";
+      emptyMsg.hidden = visible > 0;
+      if (!visible) emptyMsg.classList.remove("sr-only");
+      else emptyMsg.classList.add("sr-only");
+    }
+
+    searchInput.addEventListener("input", applyFilters);
+    sortSelect.addEventListener("change", applyFilters);
+    renderChips();
+    applyFilters();
+  </script>
 </Layout>
+
+<style>
+  #archive-grid {
+    display: grid;
+  }
+  [data-episode-card] {
+    display: block;
+  }
+  [data-episode-card][hidden] {
+    display: none !important;
+  }
+  #archive-empty:not(.sr-only) {
+    position: static;
+    width: auto;
+    height: auto;
+    clip: auto;
+    text-align: center;
+    color: var(--text-muted);
+    padding: 2rem;
+  }
+</style>

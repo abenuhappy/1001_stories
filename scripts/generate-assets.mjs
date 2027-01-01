@@ -11,6 +11,7 @@ const thumbsDir = path.join(episodesDir, "thumbs");
 const ogDir = path.join(episodesDir, "og");
 
 const IMAGE_EXTS = new Set([".png", ".jpg", ".jpeg", ".webp"]);
+const IGNORED_DIRS = new Set(["thumbs", "og"]);
 
 await fs.mkdir(thumbsDir, { recursive: true });
 await fs.mkdir(ogDir, { recursive: true });
@@ -27,16 +28,41 @@ async function isUpToDate(srcPath, destPath) {
   }
 }
 
-const entries = await fs.readdir(episodesDir, { withFileTypes: true });
+async function collectEpisodeSources() {
+  const entries = await fs.readdir(episodesDir, { withFileTypes: true });
+  const sources = [];
+
+  for (const entry of entries) {
+    if (entry.isDirectory()) {
+      if (IGNORED_DIRS.has(entry.name)) continue;
+      const dirPath = path.join(episodesDir, entry.name);
+      const files = (await fs.readdir(dirPath))
+        .filter((f) => IMAGE_EXTS.has(path.extname(f).toLowerCase()))
+        .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+      if (files.length > 0) {
+        sources.push({
+          slug: entry.name,
+          srcPath: path.join(dirPath, files[0]),
+        });
+      }
+    } else if (entry.isFile()) {
+      const ext = path.extname(entry.name).toLowerCase();
+      if (!IMAGE_EXTS.has(ext)) continue;
+      const slug = path.basename(entry.name, ext);
+      sources.push({
+        slug,
+        srcPath: path.join(episodesDir, entry.name),
+      });
+    }
+  }
+
+  return sources;
+}
+
+const sources = await collectEpisodeSources();
 let generated = 0;
 
-for (const entry of entries) {
-  if (!entry.isFile()) continue;
-  const ext = path.extname(entry.name).toLowerCase();
-  if (!IMAGE_EXTS.has(ext)) continue;
-
-  const slug = path.basename(entry.name, ext);
-  const srcPath = path.join(episodesDir, entry.name);
+for (const { slug, srcPath } of sources) {
   const thumbPath = path.join(thumbsDir, `${slug}.webp`);
   const ogPath = path.join(ogDir, `${slug}.webp`);
 

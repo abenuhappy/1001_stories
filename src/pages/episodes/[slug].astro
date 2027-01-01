@@ -33,13 +33,19 @@ const hasPanels = Boolean(episode.panels?.length);
     )}
   </header>
 
-  <div class="comic-frame">
-    <img
-      src={episode.image}
-      alt={`${episode.title} 만화 전체`}
-      width="1200"
-      decoding="async"
-    />
+  <div class={episode.images.length > 1 ? "webtoon-reader" : "comic-frame"}>
+    {episode.images.map((src, idx) => (
+      <img
+        src={src}
+        alt={
+          episode.images.length > 1
+            ? `${episode.title} — ${idx + 1}컷`
+            : `${episode.title} 만화 전체`
+        }
+        loading={idx < 2 ? "eager" : "lazy"}
+        decoding="async"
+      />
+    ))}
   </div>
 
   {(hasPanels || episode.summary) && (
@@ -68,7 +74,7 @@ const hasPanels = Boolean(episode.panels?.length);
         )
       }
     </div>
-    <a href={withBase("/archive")}>밤의 서재</a>
+    <a href={withBase("/")}>밤의 서재</a>
     <div style="text-align: right">
       {
         next ? (

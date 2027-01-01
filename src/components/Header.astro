@@ -1,13 +1,5 @@
 ---
 import { withBase } from "@/lib/episodes";
-
-const path = Astro.url.pathname;
-const linkClass = (href: string) => {
-  const target = withBase(href);
-  return path === target || (href !== "/" && path.startsWith(target))
-    ? "site-nav__link is-active"
-    : "site-nav__link";
-};
 ---
 
 <header class="site-header">
@@ -16,10 +8,6 @@ const linkClass = (href: string) => {
       <span class="site-logo__mark" aria-hidden="true">천</span>
       <span class="site-logo__text">천일야화</span>
     </a>
-    <nav class="site-nav" aria-label="주요 메뉴">
-      <a class={linkClass("/archive")} href={withBase("/archive")}>밤의 서재</a>
-      <a class={linkClass("/about")} href={withBase("/about")}>소개</a>
-    </nav>
   </div>
 </header>
 

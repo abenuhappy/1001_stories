@@ -4,5 +4,6 @@ dist/
 .DS_Store
 .env
 .env.*
+source/
 public/episodes/thumbs/
 public/episodes/og/

@@ -21,6 +21,11 @@
           "category": { "type": "string" },
           "publishedAt": { "type": "string", "format": "date" },
           "readingMinutes": { "type": "integer", "minimum": 1 },
+          "panelCount": { "type": "integer", "minimum": 1 },
+          "images": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
           "image": { "type": "string" },
           "thumbnail": { "type": "string" },
           "ogImage": { "type": "string" },

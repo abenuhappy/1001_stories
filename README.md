@@ -13,8 +13,12 @@ npm run preview
 
 ## 새 이야기 추가
 
-1. `public/episodes/<slug>.webp`에 만화 이미지를 넣습니다. (PNG/JPG로 넣었다면 `npm run optimize`로 WebP 변환)
-2. `src/data/episodes.json`에 항목을 추가합니다.
-3. `npm run dev` 또는 `npm run build`를 실행하면 썸네일·OG 이미지와 페이지가 자동으로 생성됩니다.
+1. 원본 컷 이미지 폴더(`source/<폴더명>/`)를 WebP로 변환합니다:
+   ```bash
+   npm run optimize -- "source/<폴더명>" <slug>
+   ```
+   (또는 `public/episodes/<slug>/01.webp`, `02.webp` ... 로 직접 넣습니다.)
+2. `src/data/episodes.json`에 항목(`panelCount` 포함)을 추가합니다.
+3. `npm run dev` 또는 `npm run build`를 실행하면 첫 컷 기준으로 썸네일·OG 이미지와 페이지가 자동으로 생성됩니다.
 
 자세한 내용은 [docs/PUBLISHING.md](docs/PUBLISHING.md) 참고.
